@@ -170,7 +170,7 @@ Codex should not produce:
 Create or converge on this layout:
 
 ```text
-pico-cooling/
+pico-fan/
   README.md
   docs/
     design.md
@@ -290,7 +290,7 @@ Tests   -> Core, Service where practical, Nvapi only for pure abstractions
 [ ] dotnet restore windows/PicoFan.sln succeeds.
 [ ] dotnet build windows/PicoFan.sln succeeds.
 [ ] dotnet test windows/PicoFan.sln succeeds with placeholder tests.
-[ ] firmware/pico/CMakeLists.txt exists and configures a pico-cooling target.
+[ ] firmware/pico/CMakeLists.txt exists and configures a pico-fan target.
 [ ] docs/protocol.md and shared/protocol/protocol-v1.md exist.
 ```
 
@@ -978,7 +978,7 @@ Fallback behavior:
 - Do not crash the cooling loop solely because JSONL logging fails.
 - Continue operating with Event Log only if possible.
 
-### Acceptance criteria
+### Acceptance criterias
 
 ```text
 [ ] Logs are written to configured log_dir.
@@ -1682,7 +1682,7 @@ cmake --build . --config Release
 Expected output:
 
 ```text
-pico-cooling.uf2
+pico-fan.uf2
 ```
 
 ---
