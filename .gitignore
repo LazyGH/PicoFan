@@ -1,1 +1,28 @@
 LibreHardwareMonitor.NET.10/
+
+# .NET
+bin/
+obj/
+*.user
+*.suo
+TestResults/
+*.trx
+coverage/
+
+# Pico / CMake
+build/
+cmake-build-*/
+CMakeCache.txt
+CMakeFiles/
+compile_commands.json
+*.elf
+*.uf2
+*.bin
+*.hex
+*.map
+
+# Runtime data
+logs/
+result/
+outputs/
+diagnostics/

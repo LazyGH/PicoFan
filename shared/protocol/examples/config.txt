@@ -1,0 +1,1 @@
+PC2PICO v=1 kind=config seq=200 configId=20260516-001 chunk=1/1 payload=<base64url> crc=<CRC32>

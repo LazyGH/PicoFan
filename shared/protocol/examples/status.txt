@@ -1,0 +1,1 @@
+PICO2PC v=1 kind=status seq=1 state=normal cpuDuty=42 caseDuty=47 lastRxMs=123456 configId=20260516-001 err=0 crc=<CRC32>

@@ -1,0 +1,96 @@
+[paths]
+config_path = "C:\\ProgramData\\PicoFan\\config.toml"
+log_dir = "C:\\ProgramData\\PicoFan\\logs"
+
+[serial]
+# Set this to the Pico USB CDC COM port, for example "COM5".
+port_name = "disabled"
+baud_rate = 115200
+
+[service_timing]
+sensor_poll_ms = 1000
+telemetry_send_ms = 1000
+serial_reconnect_ms = 2000
+config_resend_after_connect = true
+
+[pico_timing]
+usb_timeout_ms = 5000
+heartbeat_expect_ms = 1000
+status_report_ms = 1000
+control_tick_ms = 100
+max_pwm_step_percent_per_second = 10
+
+[sensors.cpu]
+required = true
+bind = "auto:cpu_package"
+fallback = "max_cpu_core"
+
+[sensors.gpu]
+required = true
+bind = "auto:nvidia_gpu_core"
+
+[sensors.motherboard]
+required = false
+bind = "disabled"
+
+[sensors.ram]
+required = false
+bind = "disabled"
+
+[fan.cpu]
+source = "max(cpu, motherboard)"
+curve = [[35,25], [50,40], [70,70], [85,100]]
+hysteresis_c = 2.0
+min_duty_percent = 25
+max_duty_percent = 100
+
+[fan.case]
+source = "max(gpu, motherboard)"
+curve = [[35,25], [50,45], [70,75], [85,100]]
+hysteresis_c = 2.0
+min_duty_percent = 25
+max_duty_percent = 100
+
+[safety]
+boot_duty_percent = 70
+usb_timeout_duty_percent = 80
+sensor_failure_duty_percent = 85
+overtemp_duty_percent = 100
+cpu_overtemp_c = 90
+gpu_overtemp_c = 85
+motherboard_overtemp_c = 75
+
+[gpu_fan_control]
+enabled = true
+provider = "nvapi"
+mode = "auto_curve"
+require_capability_probe = true
+restore_default_on_stop = true
+restore_default_on_error = true
+startup_delay_seconds = 20
+update_ms = 2000
+max_step_percent_per_update = 5
+source = "gpu"
+curve = [[35,25], [55,40], [70,65], [82,100]]
+min_duty_percent = 25
+max_duty_percent = 85
+
+[logging]
+level = "Information"
+jsonl_max_file_mb = 20
+jsonl_retained_files = 10
+status_snapshot_interval_sec = 10
+
+[notifications]
+enabled = true
+poll_ms = 5000
+min_repeat_seconds = 300
+service_unavailable_consecutive_polls = 3
+service_stopped = true
+service_restarting_repeatedly = true
+pico_disconnected = true
+pico_timeout = true
+pico_sensor_failure = true
+pico_overtemp = true
+sensor_failure = true
+gpu_failed = true

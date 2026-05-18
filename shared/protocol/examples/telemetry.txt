@@ -1,0 +1,1 @@
+PC2PICO v=1 kind=telemetry seq=1042 ms=123456 cpu=58.2 gpu=63.5 motherboard=41.0 ram=45.0 crc=<CRC32>
