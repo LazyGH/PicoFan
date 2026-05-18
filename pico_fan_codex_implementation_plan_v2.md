@@ -141,8 +141,6 @@ Pico:
   - flash_range_erase / flash_range_program or equivalent SDK APIs
 ```
 
-If .NET 10 SDK is unavailable on the build machine, use .NET 8 only as a temporary compatibility target, but keep the project structure ready for .NET 10. As of 2026-05, .NET 10 is the current LTS line and .NET 8 reaches end of support in November 2026.
-
 ### 1.4 Output discipline
 
 Codex should produce:
@@ -162,6 +160,10 @@ Codex should not produce:
 - telemetry upload;
 - package installer beyond PowerShell scripts;
 - rewritten architecture without instruction.
+
+### 1.5 Important Info
+
+The target board is Waveshare RP2040-Zero. It uses the RP2040 microcontroller, Type-C USB, 2 MB onboard flash, 264 KB SRAM, exposes RP2040 GPIOs in a compact layout, supports USB mass-storage style UF2 flashing, has hardware PWM support, and supports PIO state machines. The onboard WS2812 RGB LED is on **GP16**.
 
 ---
 
@@ -256,6 +258,10 @@ pico-fan/
 ### Goal
 
 Create the monorepo skeleton and basic build files without implementing hardware logic.
+
+### Info
+
+For now in the workspace, there are a pico example project `.\picofan_fw`, pico onboard RGB example program `WS2812-RGB-example`, and LibreHardwareMonitor `.\LibreHardwareMonitor.NET.10`. You can reuse them or create other new clean folders. .NET 10, Cmake, ninja and arm-none-eabi-gcc are installed in the environment. 
 
 ### Codex tasks
 
@@ -1871,6 +1877,9 @@ https://github.com/LibreHardwareMonitor/LibreHardwareMonitor
 
 NVIDIA NVAPI GPU Cooler Interface:
 https://docs.nvidia.com/nvapi/group__gpucooler.html
+
+Waveshare RP2040-Zero documentation (Chinese): 
+https://www.waveshare.net/wiki/RP2040-Zero
 
 Raspberry Pi Pico SDK hardware APIs:
 https://www.raspberrypi.com/documentation/pico-sdk/hardware.html

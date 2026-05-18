@@ -126,7 +126,25 @@ Fans are powered by PC motherboard/PSU fan power, not by Pico.
 
 The Pico supplies PWM control only.
 
-### 2.2 Direct wiring constraint
+### 2.2 Board facts
+
+The target board is Waveshare RP2040-Zero. It uses the RP2040 microcontroller, Type-C USB, 2 MB onboard flash, 264 KB SRAM, exposes RP2040 GPIOs in a compact layout, supports USB mass-storage style UF2 flashing, has hardware PWM support, and supports PIO state machines. The onboard WS2812 RGB LED is on **GP16**.
+
+### 2.3 Accepted pin assignment
+
+| Function               | RP2040-Zero pin | Direction                       | Notes                                             |
+| ---------------------- | --------------: | ------------------------------- | ------------------------------------------------- |
+| CPU fan PWM control    |            GP29 | output                          | Direct GPIO-to-fan PWM wire; 25 kHz hardware PWM. |
+| Case fan PWM control   |            GP28 | output                          | Direct GPIO-to-fan PWM wire; 25 kHz hardware PWM. |
+| Onboard RGB status LED |            GP16 | output                          | WS2812 DIN. Occupied pin. Do not use for fans.    |
+| USB CDC serial         |      USB Type-C | bidirectional                   | Windows telemetry/config/status channel.          |
+| GND                    |             GND | common reference                | Must share ground with PC fan power side.         |
+| Fan 12 V power         |        Not Pico | external                        | Fan power remains motherboard/PSU supplied.       |
+| Fan tach/RPM           |        optional | input elsewhere or disconnected | Missing RPM is valid and shown as unknown.        |
+
+GP29 and GP28 are selected as default fan PWM outputs because they are adjacent, exposed, easy to wire, and do not conflict with the onboard WS2812 LED. Both fans need the same PWM frequency, so using adjacent PWM-capable GPIOs is acceptable as long as duty levels remain independently controlled.
+
+### 2.4 Direct wiring constraint
 
 The preferred electrical design would use an open-drain/open-collector transistor or MOSFET stage. However, the accepted MVP constraint is:
 
@@ -151,7 +169,7 @@ Hard safety rules:
 - Treat direct GPIO PWM as fan-model-dependent.
 - Bench-test before installation in the PC case.
 
-### 2.3 PWM signal
+### 2.5 PWM signal
 
 Firmware target:
 
@@ -172,7 +190,7 @@ USB timeout fallback
 Pico reboot fallback
 ```
 
-### 2.4 RPM monitoring
+### 2.6 RPM monitoring
 
 RPM monitoring is optional.
 
@@ -464,16 +482,52 @@ Rules:
 
 ### 4.5 LED state indicator
 
-Use onboard LED blink patterns. Do not assume RGB unless the exact Pico board has RGB LED hardware.
+#### 4.5.1 Implementation rules
 
-| LED pattern | Meaning |
-|---|---|
-| Solid on | Normal telemetry received; fans under normal control |
-| Slow blink, 1 Hz | Waiting for Windows telemetry / boot fallback |
-| Fast blink, 4 Hz | USB timeout fallback |
-| Double blink every 2 s | Config rejected or repeated malformed packet |
-| Very fast blink, 8 Hz | Over-temperature fallback |
-| Off | Firmware not running or Pico unpowered |
+- Use the onboard WS2812 on **GP16**.
+- Use PIO, not bit-banged timing.
+- Use `pio0`, state machine `0`, and 800 kHz by default.
+- Use low or medium brightness only.
+- Keep normal diagnostic brightness roughly in the `0..32` range per RGB channel.
+- LED update must be non-critical; fan safety must never wait on LED animation.
+- LED update cadence should be bounded, for example 10–20 Hz maximum.
+- If the PIO LED driver fails, continue fan control and report LED failure in status/logs if possible.
+
+#### 4.5.2 Color-state table
+
+| State visible to firmware                |   RGB value | Color            | Pattern                | Fan behavior                               |
+| ---------------------------------------- | ----------: | ---------------- | ---------------------- | ------------------------------------------ |
+| Firmware not running / unpowered         |   `(0,0,0)` | Off              | Off                    | Unknown / no firmware.                     |
+| Boot fallback / waiting telemetry        |  `(0,0,16)` | Dim blue         | Slow blink, 1 Hz       | CPU/case fans at 70%.                      |
+| Normal control                           |  `(0,16,0)` | Dim green        | Solid                  | Fan curves active.                         |
+| Config apply in progress                 | `(0,16,16)` | Dim cyan         | Slow pulse             | Continue previous valid config until ACK.  |
+| Config rejected / malformed packet burst | `(24,16,0)` | Dim yellow       | Double flash every 2 s | Previous valid config remains active.      |
+| USB timeout fallback                     |  `(24,8,0)` | Dim amber/orange | Fast blink, 4 Hz       | CPU/case fans at 80%.                      |
+| Sensor-failure fallback                  | `(16,0,16)` | Dim purple       | Blink, 2 Hz            | CPU/case fans at 85%.                      |
+| Over-temperature fallback                |  `(32,0,0)` | Medium red       | Very fast blink, 8 Hz  | CPU/case fans at 100%.                     |
+| Watchdog/internal fault marker           | `(24,0,12)` | Dim magenta      | Triple flash every 2 s | Boot fallback, then normal after recovery. |
+
+#### 4.5.3 Suggested LED wrapper API
+
+```cpp
+enum class LedState {
+    Off,
+    BootWaitingTelemetry,
+    Normal,
+    ConfigApplying,
+    ConfigRejected,
+    UsbTimeoutFallback,
+    SensorFailureFallback,
+    OverTempFallback,
+    WatchdogRecovered
+};
+
+void status_led_init();
+void status_led_set_rgb(uint8_t r, uint8_t g, uint8_t b);
+void status_led_task(uint32_t now_ms, LedState state);
+```
+
+The wrapper should translate state to color/pattern. Other firmware modules should not push raw WS2812 pixels directly.
 
 ---
 
