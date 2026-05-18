@@ -492,6 +492,7 @@ Rules:
 - LED update must be non-critical; fan safety must never wait on LED animation.
 - LED update cadence should be bounded, for example 10–20 Hz maximum.
 - If the PIO LED driver fails, continue fan control and report LED failure in status/logs if possible.
+- RGB LED Code reference: `.\WS2812-RGB-example`
 
 #### 4.5.2 Color-state table
 

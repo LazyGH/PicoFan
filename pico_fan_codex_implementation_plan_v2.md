@@ -261,7 +261,7 @@ Create the monorepo skeleton and basic build files without implementing hardware
 
 ### Info
 
-For now in the workspace, there are a pico example project `.\picofan_fw`, pico onboard RGB example program `WS2812-RGB-example`, and LibreHardwareMonitor `.\LibreHardwareMonitor.NET.10`. You can reuse them or create other new clean folders. .NET 10, Cmake, ninja and arm-none-eabi-gcc are installed in the environment. 
+For now in the workspace, there are a pico example project `.\picofan_fw`, pico onboard RGB example program `.\WS2812-RGB-example`, and LibreHardwareMonitor `.\LibreHardwareMonitor.NET.10`. You can reuse them or create other new clean folders. .NET 10, Cmake, ninja and arm-none-eabi-gcc are installed in the environment. 
 
 ### Codex tasks
 
