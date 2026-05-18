@@ -1,6 +1,6 @@
 # Pico-Based PC Cooling Controller — Improved Engineering Plan
 
-**Project goal:** build a long-term stable Windows + Raspberry Pi Pico cooling-control system. Windows reads hardware sensors and sends telemetry to the Pico over USB CDC/serial. The Pico independently controls CPU and case fan PWM. The Windows side also controls NVIDIA GPU fan speed through NVAPI when supported.
+**Project goal:** build a long-term stable Windows + Raspberry Pi Pico cooling-control system. Windows reads hardware sensors and sends telemetry to the Pico over USB CDC/serial. The Pico independently controls CPU and case fan PWM. The Windows side also controls NVIDIA GPU fan speed through NVML when supported.
 
 **Baseline:** this plan refines the original function design: Windows .NET component, Pico C++ firmware, USB CDC/serial protocol, sequence numbers, CRC/checksum, heartbeat, version field, independent config update package, fan curves stored on Pico, hysteresis, ramp-rate limiting, fallback duty, watchdog, boot defaults, malformed-packet handling, and ACK/status behavior.
 
@@ -67,7 +67,7 @@ NVIDIA GPU fan control is **included in MVP** and **enabled by default**, but it
 
 MVP behavior:
 
-- Service attempts NVAPI capability probe at startup.
+- Service attempts NVML capability probe at startup.
 - If supported, service controls GPU fan from Windows-side GPU fan curve.
 - If unsupported, partially supported, or failed, only the GPU fan-control module is disabled.
 - CPU/case fan control continues normally through Pico.
@@ -79,7 +79,7 @@ Default config:
 ```toml
 [gpu_fan_control]
 enabled = true
-provider = "nvapi"
+provider = "NVML"
 mode = "auto_curve"
 require_capability_probe = true
 restore_default_on_stop = true
@@ -96,7 +96,7 @@ curve = [[35,25], [55,40], [70,65], [82,100]]
 If GPU fan control fails:
 
 ```text
-NVAPI init fails
+NVML init fails
   -> CPU/case fan control continues
   -> GPU fan control = Unsupported/Failed
   -> log warning/error
@@ -629,7 +629,7 @@ Pico config
 GPU config
   - Windows-only
   - not stored on Pico
-  - executed by Windows Service through NVAPI
+  - executed by Windows Service through NVML
 ```
 
 ### 6.2 Config reload policy
@@ -716,7 +716,7 @@ motherboard_overtemp_c = 75
 
 [gpu_fan_control]
 enabled = true
-provider = "nvapi"
+provider = "NVML"
 mode = "auto_curve"
 require_capability_probe = true
 restore_default_on_stop = true
@@ -789,7 +789,7 @@ Rotating JSONL logs
   - fan duties
   - serial packet errors
   - configId transitions
-  - NVAPI probe/capability result
+  - NVML probe/capability result
 ```
 
 Default log folder:
@@ -831,7 +831,7 @@ Behavior:
 |---|---|---|---|
 | Sleep/hibernate entering | best-effort release GPU override; stop telemetry | USB timeout -> 80% if powered | release/default if possible |
 | Shutdown | best-effort release GPU override; service stops | timeout fallback if USB power remains; otherwise off | release/default if possible |
-| Resume | reopen sensors, reopen serial, resend config, resume telemetry | return to normal after telemetry | re-probe NVAPI before control |
+| Resume | reopen sensors, reopen serial, resend config, resume telemetry | return to normal after telemetry | re-probe NVML before control |
 | Pico unplug/replug | reconnect loop, resend config | boot 70%, then normal | unaffected |
 | Service crash | SCM restarts service | USB timeout fallback during gap | next start re-probes/reconciles |
 
@@ -847,7 +847,7 @@ On resume/reconnect, always perform full handshake:
 5. Resend current config
 6. Verify active configId
 7. Resume telemetry
-8. Resume GPU control after NVAPI re-probe
+8. Resume GPU control after NVML re-probe
 ```
 
 ---
@@ -989,7 +989,7 @@ pico-cooling/
     PicoCooling.Service/
     PicoCooling.Cli/
     PicoCooling.Core/
-    PicoCooling.Nvapi/
+    PicoCooling.Nvml/
     PicoCooling.Tests/
   shared/
     protocol/
@@ -1025,8 +1025,8 @@ PicoCooling.Core
   - fan-curve evaluator
   - status DTOs
 
-PicoCooling.Nvapi
-  - NVAPI binding/wrapper
+PicoCooling.NVML
+  - NVML binding/wrapper
   - capability probe
   - GPU fan set/release
 
@@ -1099,7 +1099,7 @@ Do not use as a daily unattended cooling controller until all stages pass.
 ### Stage D — GPU module test
 
 ```text
-[ ] NVAPI probe reports Available/Unsupported/Failed clearly.
+[ ] NVML probe reports Available/Unsupported/Failed clearly.
 [ ] If supported, gpu test --duty 40 --seconds 10 works.
 [ ] gpu release restores/defaults driver fan behavior.
 [ ] GPU fan-control failure does not stop CPU/case Pico control.
@@ -1177,7 +1177,7 @@ Recommended development sequence:
 11. Implement config apply path: CLI -> service -> Pico.
 12. Implement logging and Event Log.
 13. Implement service recovery install script.
-14. Implement NVAPI module behind capability gate.
+14. Implement NVML module behind capability gate.
 15. Implement GPU test/release CLI commands.
 16. Implement Pico flash dual-slot persistence.
 17. Run Stage A validation.
@@ -1200,7 +1200,7 @@ Recommended development sequence:
 | USB disconnect/sleep/resume | Windows power event or cable issue | Reconnect loop; full handshake; config resend |
 | Bad config | Manual edit error | Explicit config apply; multi-layer validation; reject and keep previous config |
 | Pico config corruption | Power loss during flash write | Dual-slot config storage with CRC/generation |
-| GPU fan override unsafe/unsupported | NVAPI support varies by GPU/driver/cooler | Capability probe; default-enabled but gated; release path; module-level failure only |
+| GPU fan override unsafe/unsupported | NVML support varies by GPU/driver/cooler | Capability probe; default-enabled but gated; release path; module-level failure only |
 | Log folder unavailable | Custom path deleted or permission denied | Fall back to Event Log error; refuse startup only if no diagnostic path is possible |
 
 ---
@@ -1213,6 +1213,7 @@ These sources informed implementation constraints and API choices:
 2. Microsoft — .NET logging providers and EventLog provider.
 3. Microsoft — Windows named pipes IPC.
 4. LibreHardwareMonitor GitHub — sensor support and administrator privilege note.
-5. NVIDIA — NVAPI GPU cooler documentation.
+5. NVIDIA — NVML GPU cooler documentation.
 6. Raspberry Pi — Pico C/C++ SDK, USB CDC/TinyUSB, watchdog, and flash programming APIs.
 7. Noctua — PWM specifications white paper for 4-pin PWM fan behavior, 25 kHz control, tach behavior, and PWM signal constraints.
+

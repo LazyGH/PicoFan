@@ -1,19 +1,19 @@
-namespace PicoFan.Nvapi;
+namespace PicoFan.Nvml;
 
 public sealed class FakeNvidiaGpuFanController : INvidiaGpuFanController
 {
-    private readonly NvapiCapabilityResult _probeResult;
+    private readonly NvmlCapabilityResult _probeResult;
     private int? _duty;
 
-    public FakeNvidiaGpuFanController(NvapiCapabilityResult? probeResult = null)
+    public FakeNvidiaGpuFanController(NvmlCapabilityResult? probeResult = null)
     {
-        _probeResult = probeResult ?? NvapiCapabilityResult.Supported("fake controller");
+        _probeResult = probeResult ?? NvmlCapabilityResult.Supported("fake controller");
     }
 
     public int SetCallCount { get; private set; }
     public int ReleaseCallCount { get; private set; }
 
-    public Task<NvapiCapabilityResult> ProbeAsync(CancellationToken cancellationToken)
+    public Task<NvmlCapabilityResult> ProbeAsync(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         return Task.FromResult(_probeResult);

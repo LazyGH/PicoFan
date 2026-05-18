@@ -2,7 +2,7 @@ using Microsoft.Extensions.Logging;
 using PicoFan.Core.Config;
 using PicoFan.Core.FanControl;
 using PicoFan.Core.Status;
-using PicoFan.Nvapi;
+using PicoFan.Nvml;
 using PicoFan.Service.Services;
 
 namespace PicoFan.Service.Gpu;
@@ -70,8 +70,9 @@ public sealed class GpuFanControlService
                         ? LimitStep(_lastDuty.Value, target, config.GpuFanControl.MaxStepPercentPerUpdate)
                         : target;
                     await _controller.SetDutyAsync(next, cancellationToken).ConfigureAwait(false);
-                    _lastDuty = next;
-                    SetStatus(GpuFanModuleState.Available, next, "controlling");
+                    var state = await _controller.GetStateAsync(cancellationToken).ConfigureAwait(false);
+                    _lastDuty = state.DutyPercent ?? next;
+                    SetStatus(GpuFanModuleState.Available, _lastDuty, "controlling");
                 }
             }
             catch (Exception ex)
@@ -100,9 +101,16 @@ public sealed class GpuFanControlService
 
         var duty = Math.Clamp(dutyPercent, 0, 100);
         await _controller.SetDutyAsync(duty, cancellationToken).ConfigureAwait(false);
-        SetStatus(GpuFanModuleState.Available, duty, "manual test");
-        await Task.Delay(duration, cancellationToken).ConfigureAwait(false);
-        await ReleaseAsync(cancellationToken).ConfigureAwait(false);
+        var state = await _controller.GetStateAsync(cancellationToken).ConfigureAwait(false);
+        SetStatus(GpuFanModuleState.Available, state.DutyPercent ?? duty, "manual test");
+        try
+        {
+            await Task.Delay(duration, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            await ReleaseAsync(CancellationToken.None).ConfigureAwait(false);
+        }
     }
 
     public async Task ReleaseAsync(CancellationToken cancellationToken)

@@ -17,7 +17,7 @@
   <ItemGroup>
     <ProjectReference Include="..\PicoFan.Core\PicoFan.Core.csproj" />
     <ProjectReference Include="..\PicoFan.Service\PicoFan.Service.csproj" />
-    <ProjectReference Include="..\PicoFan.Nvapi\PicoFan.Nvapi.csproj" />
+    <ProjectReference Include="..\PicoFan.Nvml\PicoFan.Nvml.csproj" />
   </ItemGroup>
 
   <ItemGroup>

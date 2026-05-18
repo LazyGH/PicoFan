@@ -12,7 +12,7 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.8" />
     <ProjectReference Include="..\PicoFan.Core\PicoFan.Core.csproj" />
-    <ProjectReference Include="..\PicoFan.Nvapi\PicoFan.Nvapi.csproj" />
+    <ProjectReference Include="..\PicoFan.Nvml\PicoFan.Nvml.csproj" />
     <Reference Include="LibreHardwareMonitorLib">
       <HintPath>..\..\LibreHardwareMonitor.NET.10\LibreHardwareMonitorLib.dll</HintPath>
       <Private>true</Private>

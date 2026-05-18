@@ -36,7 +36,7 @@ windows/PicoFan.Core                 Config, fan logic, protocol, status DTOs
 windows/PicoFan.Service              Windows Service
 windows/PicoFan.Cli                  CLI
 windows/PicoFan.Tray                 User-session tray status monitor
-windows/PicoFan.Nvapi                GPU fan abstraction
+windows/PicoFan.Nvml                 GPU fan abstraction
 windows/PicoFan.Tests                Unit tests
 firmware/pico                        Pico firmware
 config/config.example.toml           Example config
@@ -396,7 +396,7 @@ Mutation commands requiring Administrator:
 Current implementation note:
 
 - Sensor binding is config-file driven in this build. Edit `config.toml`, validate, then apply.
-- The NVAPI backend is capability-gated. It performs real cooler override only when the driver exposes the required legacy cooler interfaces and the probe succeeds. CPU/case Pico control is independent and continues normally if NVAPI is unsupported or failed.
+- The NVML backend is capability-gated. It loads `C:\Windows\System32\nvml.dll` and performs real fan override only when the driver exposes controllable fans and the probe succeeds. CPU/case Pico control is independent and continues normally if NVML is unsupported or failed.
 
 ## 12. Tray Monitor
 
@@ -572,21 +572,21 @@ Expected:
 - Pico state eventually becomes `normal`.
 - Config ID appears in service/Pico status.
 
-### 13.7 NVAPI GPU Module
+### 13.7 NVML GPU Module
 
 Status-only check:
 
 ```powershell
-.\tools\verify-nvapi.ps1
+.\tools\verify-nvml.ps1
 ```
 
 Real duty test from elevated PowerShell:
 
 ```powershell
-.\tools\verify-nvapi.ps1 -RunDutyTest -Duty 40 -Seconds 10
+.\tools\verify-nvml.ps1 -RunDutyTest -Duty 40 -Seconds 10
 ```
 
-Watch GPU fan RPM/temperature with an independent tool. If the module reports `Unsupported`, keep GPU fan cooling under driver/default control. See `docs/nvapi-verification.md`.
+Watch GPU fan RPM/temperature with an independent tool. The NVML set call switches the selected fans to manual control during the test, so verify `gpu release` returns driver/default behavior afterward. If the module reports `Unsupported`, keep GPU fan cooling under driver/default control. See `docs/nvml-verification.md`.
 
 ### 13.8 Logging
 

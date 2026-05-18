@@ -32,6 +32,6 @@ Repeat safety tests after changing fans, fan headers, BIOS settings, GPU driver,
 12. Keep rollback paths ready.
 Have a known-good UF2, known-good config, uninstall command, and a wiring plan to return fans to motherboard control.
 13. Do not rely on GPU fan control until your driver/GPU proves support.
-The NVAPI backend now performs a guarded real cooler override only when the driver exposes the legacy cooler interfaces and the probe succeeds. Many modern drivers may report unsupported. Treat GPU cooling as driver/default controlled until `tools\verify-nvapi.ps1 -RunDutyTest` is manually validated.
+The NVML backend now performs a guarded real fan override through `C:\Windows\System32\nvml.dll` only when the driver exposes controllable fans and the probe succeeds. Treat GPU cooling as driver/default controlled until `tools\verify-nvml.ps1 -RunDutyTest` is manually validated from an elevated shell.
 
 My practical minimum before unattended use would be: open-drain PWM hardware, fake-sensor removal, 72-hour soak, verified Pico-unpowered fan behavior, and confirmed recovery after service crash plus USB reconnect.

@@ -105,6 +105,7 @@ $lhmDirFull = Resolve-RepoPath $LibreHardwareMonitorDir
 $lhmLib = Join-Path $lhmDirFull "LibreHardwareMonitorLib.dll"
 $lhmExe = Join-Path $lhmDirFull "LibreHardwareMonitor.exe"
 $systemPorts = Join-Path $lhmDirFull "runtimes\win\lib\net10.0\System.IO.Ports.dll"
+$nvmlDll = "C:\Windows\System32\nvml.dll"
 
 $configId = "missing"
 if (Test-Path -LiteralPath $configFull) {
@@ -167,12 +168,11 @@ $lines.Add("- Config path: $configFull")
 $lines.Add("- Config SHA256: $(File-Hash-OrMissing $configFull)")
 $lines.Add("- Config ID from current file content: $configId")
 $lines.Add("")
-$lines.Add("## NVAPI")
+$lines.Add("## NVML")
 $lines.Add("")
-$lines.Add("- nvapi repo path: $(Join-Path $root "nvapi")")
-$lines.Add("- nvapi git HEAD: $(Git-Rev-OrMissing (Join-Path $root "nvapi"))")
-$lines.Add("- nvapi64.lib SHA256: $(File-Hash-OrMissing (Join-Path $root "nvapi\amd64\nvapi64.lib"))")
-$lines.Add("- nvapi.h SHA256: $(File-Hash-OrMissing (Join-Path $root "nvapi\nvapi.h"))")
+$lines.Add("- NVML DLL path: $nvmlDll")
+$lines.Add("- NVML DLL version: $(File-Version-OrMissing $nvmlDll)")
+$lines.Add("- NVML DLL SHA256: $(File-Hash-OrMissing $nvmlDll)")
 $lines.Add("")
 $lines.Add("## Notes")
 $lines.Add("")

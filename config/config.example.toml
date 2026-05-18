@@ -62,7 +62,7 @@ motherboard_overtemp_c = 75
 
 [gpu_fan_control]
 enabled = true
-provider = "nvapi"
+provider = "nvml"
 mode = "auto_curve"
 require_capability_probe = true
 restore_default_on_stop = true

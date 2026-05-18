@@ -87,7 +87,7 @@ public static class StatusDefaults
             [],
             [],
             new PicoRuntimeStatus(SerialConnectionState.NotConfigured, null, "boot", 70, 70, "none", "", null),
-            new GpuFanRuntimeStatus(GpuFanModuleState.Pending, null, "nvapi", "not probed", null),
+            new GpuFanRuntimeStatus(GpuFanModuleState.Pending, null, "nvml", "not probed", null),
             []);
     }
 }

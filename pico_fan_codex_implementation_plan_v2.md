@@ -213,9 +213,9 @@ pico-fan/
       PicoFan.Cli.csproj
       Program.cs
       Commands/
-    PicoFan.Nvapi/
-      PicoFan.Nvapi.csproj
-      NvapiClient.cs
+    PicoFan.Nvml/
+      PicoFan.NVML.csproj
+      NVMLClient.cs
       Native/
     PicoFan.Tests/
       PicoFan.Tests.csproj
@@ -273,17 +273,17 @@ For now in the workspace, there are a pico example project `.\picofan_fw`, pico 
 dotnet new classlib -n PicoFan.Core -o windows/PicoFan.Core
 dotnet new worker   -n PicoFan.Service -o windows/PicoFan.Service
 dotnet new console  -n PicoFan.Cli -o windows/PicoFan.Cli
-dotnet new classlib -n PicoFan.Nvapi -o windows/PicoFan.Nvapi
+dotnet new classlib -n PicoFan.NVML -o windows/PicoFan.NVML
 dotnet new xunit    -n PicoFan.Tests -o windows/PicoFan.Tests
 ```
 
 4. Add project references:
 
 ```text
-Service -> Core, Nvapi
+Service -> Core, NVML
 Cli     -> Core
-Nvapi   -> Core if shared status DTOs are needed
-Tests   -> Core, Service where practical, Nvapi only for pure abstractions
+NVML   -> Core if shared status DTOs are needed
+Tests   -> Core, Service where practical, NVML only for pure abstractions
 ```
 
 5. Create empty docs and example config.
@@ -391,7 +391,7 @@ motherboard_overtemp_c = 75
 
 [gpu_fan_control]
 enabled = true
-provider = "nvapi"
+provider = "NVML"
 mode = "auto_curve"
 require_capability_probe = true
 restore_default_on_stop = true
@@ -444,7 +444,7 @@ Safety:
   - gpu_overtemp_c: 70..100
 
 GPU:
-  - provider must be nvapi in MVP
+  - provider must be NVML in MVP
   - mode must be auto_curve in MVP
   - max_duty_percent may be lower than 100, but overtemp path can command 100 when available
 
@@ -1322,7 +1322,7 @@ Do not write flash for:
 
 ---
 
-## 15. Phase 13 — NVIDIA NVAPI GPU Fan Module
+## 15. Phase 13 — NVIDIA NVML GPU Fan Module
 
 ### Goal
 
@@ -1331,13 +1331,13 @@ Implement default-enabled, capability-gated NVIDIA GPU fan control.
 ### Files
 
 ```text
-windows/PicoFan.Nvapi/
+windows/PicoFan.Nvml/
   INvidiaGpuFanController.cs
-  NvapiGpuFanController.cs
-  NvapiStatus.cs
-  NvapiCapabilityResult.cs
+  NVMLGpuFanController.cs
+  NVMLStatus.cs
+  NVMLCapabilityResult.cs
   GpuFanState.cs
-  Native/NvapiNative.cs
+  Native/NVMLNative.cs
 
 windows/PicoFan.Service/Gpu/
   GpuFanControlService.cs
@@ -1349,7 +1349,7 @@ windows/PicoFan.Service/Gpu/
 ```csharp
 public interface INvidiaGpuFanController
 {
-    Task<NvapiCapabilityResult> ProbeAsync(CancellationToken ct);
+    Task<NVMLCapabilityResult> ProbeAsync(CancellationToken ct);
     Task<GpuFanState> GetStateAsync(CancellationToken ct);
     Task SetDutyAsync(int dutyPercent, CancellationToken ct);
     Task ReleaseAsync(CancellationToken ct);
@@ -1363,7 +1363,7 @@ Config default:
 ```toml
 [gpu_fan_control]
 enabled = true
-provider = "nvapi"
+provider = "NVML"
 require_capability_probe = true
 restore_default_on_stop = true
 restore_default_on_error = true
@@ -1379,7 +1379,7 @@ Service behavior:
 ```text
 Startup:
   - wait startup_delay_seconds
-  - probe NVAPI
+  - probe NVML
   - if unsupported, set module status Unsupported and do not retry aggressively
   - if supported, enter fan curve loop
 
@@ -1425,7 +1425,7 @@ Do not require real NVIDIA hardware for unit tests.
 ### Acceptance criteria
 
 ```text
-[ ] Unsupported NVAPI does not fail service.
+[ ] Unsupported NVML does not fail service.
 [ ] Failed set triggers release and module failure.
 [ ] GPU test command works against fake implementation.
 [ ] GPU release command calls release path.
@@ -1562,7 +1562,7 @@ On resume:
 5. Resend current config.
 6. Verify configId.
 7. Resume telemetry.
-8. Re-probe NVAPI before GPU control.
+8. Re-probe NVML before GPU control.
 ```
 
 If direct OS power-event hooks are not implemented in MVP, ensure the reconnect loop still recovers after resume.
@@ -1700,7 +1700,7 @@ Use these prompts sequentially. Do not ask Codex to implement the whole project 
 ### Prompt 1 — Bootstrap
 
 ```text
-Create the repository skeleton for the Pico Fan Controller according to docs/codex-implementation-plan.md sections 2 and 3. Create the .NET solution with Core, Service, Cli, Nvapi, and Tests projects. Add project references. Add placeholder firmware CMake project. Add config/config.example.toml. Make dotnet build and dotnet test pass. Do not implement hardware logic yet.
+Create the repository skeleton for the Pico Fan Controller according to docs/codex-implementation-plan.md sections 2 and 3. Create the .NET solution with Core, Service, Cli, NVML, and Tests projects. Add project references. Add placeholder firmware CMake project. Add config/config.example.toml. Make dotnet build and dotnet test pass. Do not implement hardware logic yet.
 ```
 
 ### Prompt 2 — Config model
@@ -1769,10 +1769,10 @@ Complete Pico local fan control according to Phase 11. Implement CPU/case source
 Implement Pico watchdog and dual-slot flash persistence according to Phase 12. Persist only changed valid CPU/case config, never telemetry. Use CRC/generation slot selection. Add internal tests or host-side testable logic where practical.
 ```
 
-### Prompt 13 — NVAPI module
+### Prompt 13 — NVML module
 
 ```text
-Implement NVIDIA GPU fan-control abstraction according to Phase 13. The module is enabled by default but capability-gated. Unsupported/failing NVAPI must not stop the service or Pico control loop. Implement gpu status/test/release commands with Administrator requirement for mutation. Use fake controller for unit tests.
+Implement NVIDIA GPU fan-control abstraction according to Phase 13. The module is enabled by default but capability-gated. Unsupported/failing NVML must not stop the service or Pico control loop. Implement gpu status/test/release commands with Administrator requirement for mutation. Use fake controller for unit tests.
 ```
 
 ### Prompt 14 — Install scripts
@@ -1842,7 +1842,7 @@ Do not declare MVP complete until all of these pass.
 ### Stage D — GPU module test
 
 ```text
-[ ] NVAPI probe reports Available/Unsupported/Failed clearly.
+[ ] NVML probe reports Available/Unsupported/Failed clearly.
 [ ] If supported, gpu test --duty 40 --seconds 10 works.
 [ ] gpu release restores/defaults driver fan behavior.
 [ ] GPU fan-control failure does not stop CPU/case Pico control.
@@ -1875,8 +1875,8 @@ https://learn.microsoft.com/en-us/dotnet/api/system.io.pipes.namedpipeserverstre
 LibreHardwareMonitor:
 https://github.com/LibreHardwareMonitor/LibreHardwareMonitor
 
-NVIDIA NVAPI GPU Cooler Interface:
-https://docs.nvidia.com/nvapi/group__gpucooler.html
+NVIDIA NVML GPU Cooler Interface:
+https://docs.nvidia.com/NVML/group__gpucooler.html
 
 Waveshare RP2040-Zero documentation (Chinese): 
 https://www.waveshare.net/wiki/RP2040-Zero
@@ -1902,3 +1902,4 @@ https://github.com/xoofx/Tomlyn
 ## 23. Final Instruction to Codex
 
 Build this project in small verified increments. The correct implementation is not the one with the most features; it is the one that keeps the fans in a conservative safe state whenever software, USB, config, sensors, or GPU fan control becomes uncertain.
+

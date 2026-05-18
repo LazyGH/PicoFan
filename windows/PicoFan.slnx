@@ -1,7 +1,7 @@
 <Solution>
   <Project Path="PicoFan.Cli/PicoFan.Cli.csproj" />
   <Project Path="PicoFan.Core/PicoFan.Core.csproj" />
-  <Project Path="PicoFan.Nvapi/PicoFan.Nvapi.csproj" />
+  <Project Path="PicoFan.Nvml/PicoFan.Nvml.csproj" />
   <Project Path="PicoFan.Service/PicoFan.Service.csproj" />
   <Project Path="PicoFan.Tests/PicoFan.Tests.csproj" />
   <Project Path="PicoFan.Tray/PicoFan.Tray.csproj" />

@@ -94,7 +94,7 @@ public sealed class SafetyConfig
 public sealed class GpuFanControlConfig
 {
     public bool Enabled { get; set; } = true;
-    public string Provider { get; set; } = "nvapi";
+    public string Provider { get; set; } = "nvml";
     public string Mode { get; set; } = "auto_curve";
     public bool RequireCapabilityProbe { get; set; } = true;
     public bool RestoreDefaultOnStop { get; set; } = true;

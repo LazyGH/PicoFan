@@ -44,7 +44,7 @@ Do not use this as an unattended cooling controller until these pass.
 
 ## Stage D - GPU Module Test
 
-- [ ] NVAPI probe reports Available/Unsupported/Failed clearly.
+- [ ] NVML probe reports Available/Unsupported/Failed clearly.
 - [ ] If supported, `gpu test --duty 40 --seconds 10` works.
 - [ ] `gpu release` restores/defaults driver fan behavior.
 - [ ] GPU fan-control failure does not stop CPU/case Pico control.

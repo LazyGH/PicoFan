@@ -83,6 +83,6 @@ It watches service, Pico, sensor, and GPU-module status and shows configurable n
 ## MVP Limitations
 
 - No web UI, network API, MSI/MSIX, or automatic firmware flashing.
-- GPU fan control is capability-gated. The NVAPI backend performs real cooler override only if the driver exposes the legacy cooler interfaces and the probe succeeds; CPU/case Pico control continues regardless.
+- GPU fan control is capability-gated. The NVML backend uses `C:\Windows\System32\nvml.dll` and performs real fan override only if the driver exposes controllable fans and the probe succeeds; CPU/case Pico control continues regardless.
 - Pico flash config persistence stores valid changed CPU/case config payloads only; telemetry never writes flash.
 - Bench validation is still required for direct GPIO PWM electrical compatibility.

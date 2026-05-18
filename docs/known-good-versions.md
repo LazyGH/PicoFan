@@ -19,8 +19,8 @@ The report records:
 - selected .NET SDK and installed runtimes
 - LibreHardwareMonitor bundle file versions and SHA256 hashes
 - Pico firmware UF2 SHA256
-- repo and `nvapi` git revisions when available
+- repo git revision when available
 - config file SHA256 and computed config content ID
-- NVAPI header/library hashes
+- NVML DLL path, version, and SHA256 hash
 
 Re-run and archive a new report after every Windows update, NVIDIA driver update, LHM bundle replacement, firmware rebuild/flash, config change, or hardware change.

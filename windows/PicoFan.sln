@@ -5,7 +5,7 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PicoFan.Core", "PicoFan.Core\PicoFan.Core.csproj", "{CF5ECE08-440B-43F0-98D9-66A5CDFA4881}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PicoFan.Nvapi", "PicoFan.Nvapi\PicoFan.Nvapi.csproj", "{584E4D34-8451-4144-A51F-9E20F265D419}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PicoFan.Nvml", "PicoFan.Nvml\PicoFan.Nvml.csproj", "{584E4D34-8451-4144-A51F-9E20F265D419}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PicoFan.Service", "PicoFan.Service\PicoFan.Service.csproj", "{203F433D-D099-4865-BE00-C7E4F43A8235}"
 EndProject

@@ -42,9 +42,9 @@ public static class ConfigValidator
         DoubleRange(result, "safety.cpu_overtemp_c", config.Safety.CpuOvertempC, 70, 110);
         DoubleRange(result, "safety.gpu_overtemp_c", config.Safety.GpuOvertempC, 70, 100);
 
-        if (!string.Equals(config.GpuFanControl.Provider, "nvapi", StringComparison.OrdinalIgnoreCase))
+        if (!string.Equals(config.GpuFanControl.Provider, "nvml", StringComparison.OrdinalIgnoreCase))
         {
-            result.AddError("gpu_fan_control.provider must be nvapi in MVP.");
+            result.AddError("gpu_fan_control.provider must be nvml in MVP.");
         }
 
         if (!string.Equals(config.GpuFanControl.Mode, "auto_curve", StringComparison.OrdinalIgnoreCase))
