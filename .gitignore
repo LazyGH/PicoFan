@@ -8,6 +8,7 @@ obj/
 TestResults/
 *.trx
 coverage/
+publish/
 
 # Pico / CMake
 build/
